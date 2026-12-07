@@ -22,11 +22,18 @@ JSON-RPC 2.0 over HTTP POST (`initialize` / `tools/list` / `tools/call`). No key
 
 | Tool | Cost | What it does |
 |---|---|---|
-| `find_signal` | FREE | Coverage + freshness: which signals exist, queryable before you pay |
-| `verify_citation` | FREE | Check a `record_hash`, get the official reverse-lookup |
-| `purchase_options` | FREE | How to pay for a listed endpoint |
-| `verify_triangular` | FREE | Cross-verify one interwoven official line |
-| `get_official_record` | x402 | Returns a real payment challenge; pay, then receive the signed official record |
+| `find_signal` | FREE | List which signal lines exist and how fresh each entity is, before you pay |
+| `verify_citation` | FREE | Recompute a Truth Bear `record_hash` and say what that hash attests |
+| `purchase_options` | FREE | List every way to pay and whether that door is open today. Takes no payment |
+| `verify_triangular` | FREE | Cross-check one line: direction, `minMove` deadband, and N of M. If the live state is `insufficient` or `not_comparable`, the response includes an archived complete `example` (`directions_matched`, per-leg `record_hash`) |
+| `get_official_record` | x402 | Returns a real payment challenge (`accepts[]`: network / asset / payTo / amount). Does not deliver paid data and does not take payment |
+| `relay_client_payment` | off by default | Only registered when the operator sets `MCP_FORWARD_PAYMENT=1`. Forwards a client-signed `X-PAYMENT` header to a listed endpoint and returns that response. The server does not sign, hold a key, or custody funds |
+
+Example `verify_triangular` call:
+
+```json
+{ "line": "F", "entity": "US-NE" }
+```
 
 ## What you pay for
 
@@ -49,6 +56,9 @@ curl https://api.truthbear.co/manifest
 # free: MCP tool list
 curl "https://api.truthbear.co/manifest?platform=mcp"
 
+# free: one archived complete cross-check (directions_matched, N of M, record_hash)
+curl https://api.truthbear.co/gauge/interweave-sample
+
 # settlement evidence feed (x402, $0.01): did an issuer file a form before a cutoff?
 curl "https://api.truthbear.co/resolve/proposer?entity=AAPL&form=10-K&cutoff=2025-11-15"
 ```
@@ -61,6 +71,7 @@ Third-party relay of official records plus cross-source analysis. We warrant **f
 
 - MCP endpoint: https://api.truthbear.co/mcp
 - Manifest: https://api.truthbear.co/manifest
+- Archived complete cross-check: https://api.truthbear.co/gauge/interweave-sample
 - Capability / discovery: https://api.truthbear.co/.well-known/x402 · https://api.truthbear.co/llms.txt
 - Terms: https://api.truthbear.co/terms
 
